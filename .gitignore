@@ -1,0 +1,117 @@
+# ============================================================
+# Android Studio / IntelliJ IDEA
+# ============================================================
+
+*.iml
+*.ipr
+*.iws
+
+.idea/
+!.idea/.gitignore
+
+# User-specific IDE settings
+.idea/workspace.xml
+.idea/usage.statistics.xml
+.idea/dictionaries/
+.idea/shelf/
+
+# Android Studio generated metadata
+.idea/caches/
+.idea/libraries/
+.idea/modules.xml
+.idea/navEditor.xml
+.idea/assetWizardSettings.xml
+
+# ============================================================
+# Gradle
+# ============================================================
+
+.gradle/
+build/
+*/build/
+
+# Gradle generated files
+.gradle/
+
+# ============================================================
+# Android
+# ============================================================
+
+# Local Android SDK configuration
+local.properties
+
+# APKs / app bundles
+*.apk
+*.ap_
+*.aab
+
+# Android build outputs
+captures/
+
+# Native build
+.externalNativeBuild/
+.cxx/
+
+# ============================================================
+# Kotlin
+# ============================================================
+
+# Kotlin compiler output
+*.class
+
+# Kotlin/Native
+.kotlin/
+
+# ============================================================
+# Signing / secrets
+# ============================================================
+
+# Android signing keys
+*.jks
+*.keystore
+
+# Environment / local configuration
+.env
+.env.*
+!.env.example
+
+# ============================================================
+# Firebase / Google services
+# ============================================================
+
+# Uncomment these if you ever use Firebase and don't want the
+# local configuration committed:
+#
+# google-services.json
+
+# ============================================================
+# OS generated files
+# ============================================================
+
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ============================================================
+# Logs / temporary files
+# ============================================================
+
+*.log
+*.tmp
+*.temp
+
+# ============================================================
+# VS Code (if you occasionally open the project there)
+# ============================================================
+
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+
+# ============================================================
+# Miscellaneous
+# ============================================================
+
+*.swp
+*.swo
+*~
