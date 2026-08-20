@@ -33,10 +33,14 @@ class MainActivity : AppCompatActivity() {
                             "Disconnected"
                         }
                 }
+
+                if (connected) {
+                    webSocket.subscribe(metrics = listOf("cpu.usage"), interval = 1000)
+                }
             }
         )
 
-        webSocket.connect("10.143.56.123")
+        webSocket.connect("10.242.15.203")
     }
 
     override fun onDestroy() {
