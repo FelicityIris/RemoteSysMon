@@ -1,7 +1,7 @@
-package dev.felicityiris.remotesysmon
+package dev.felicityiris.remotesysmon.network
 
 import com.google.gson.Gson
-import com.google.gson.JsonParser
+import com.google.gson.JsonObject
 
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -23,13 +23,14 @@ class RemoteSysMonWebSocket(
     private val gson = Gson()
     private var webSocket: WebSocket? = null
 
-    fun connect(serverIp: String) {
+    fun connect(serverIp: String, port: Int = 8765) {
         val request = Request.Builder().url("ws://$serverIp:8765").build()
 
         webSocket = client.newWebSocket(
             request,
             object: WebSocketListener() {
                 override fun onOpen(webSocket: WebSocket, response: Response) {
+                    this@RemoteSysMonWebSocket.webSocket = webSocket
                     onConnectionChanged(true)
                 }
 
@@ -43,7 +44,11 @@ class RemoteSysMonWebSocket(
 
                 override fun onFailure(webSocket: WebSocket, t: Throwable, response: Response?) {
                     onConnectionChanged(false)
-                    t.printStackTrace()
+                    onError(ErrorMessage(
+                        type = "error",
+                        code = "CONNECTION_FAILED",
+                        message = t.message ?: "WebSocket connection failed"
+                    ))
                 }
             }
         )
@@ -51,8 +56,8 @@ class RemoteSysMonWebSocket(
 
     private fun handleMessage(text: String) {
         try {
-            val jsonObject = JsonParser.parseString(text).asJsonObject
-            val type = jsonObject.get("type")?.asString
+            val root = gson.fromJson(text, JsonObject::class.java)
+            val type = root.get("type")?.asString?: return
 
             when (type) {
                 "metrics" -> {
@@ -70,17 +75,50 @@ class RemoteSysMonWebSocket(
                 }
             }
         } catch (e: Exception) {
-            e.printStackTrace()
+            onError(ErrorMessage(
+                type = "error",
+                code = "INVALID_MESSAGE",
+                message = e.message ?: "Failed to parse server message"
+            ))
         }
     }
-    fun subscribe(metrics: List<String>, interval: Int = 1000) {
-        val message = SubscribeMessage(metrics = metrics, interval = interval)
-        webSocket?.send(gson.toJson(message))
+    fun subscribe(metrics: Collection<String>, interval: Int = 1000) {
+        if (metrics.isEmpty()) {
+            return
+        }
+
+        val message = SubscribeMessage(metrics = metrics.toList(), interval = interval)
+        send(gson.toJson(message))
     }
 
-    fun unsubscribe(metrics: List<String>) {
-        val message = UnsubscribeMessage(metrics = metrics)
-        webSocket?.send(gson.toJson(message))
+    fun unsubscribe(metrics: Collection<String>) {
+        if (metrics.isEmpty()) {
+            return
+        }
+
+        val message = UnsubscribeMessage(metrics = metrics.toList())
+        send(gson.toJson(message))
+    }
+
+    private fun send(message: String) {
+        val socket = webSocket
+
+        if (socket == null) {
+            onError(ErrorMessage(
+                type = "error",
+                code = "CONNECTION_FAILED",
+                message = "Cannot send message: not connected"
+            ))
+            return
+        }
+
+        if (!socket.send(message)) {
+            onError(ErrorMessage(
+                type = "error",
+                code = "CONNECTION_FAILED",
+                message = "Failed to send message"
+            ))
+        }
     }
 
     fun disconnect() {
